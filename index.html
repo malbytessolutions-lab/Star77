@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Calculadora Star77</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Orbitron:wght@700&display=swap');
+
+        :root {
+            --bg-color: #030303;
+            --primary-glow: #e6005c;
+            --secondary-glow: #ffb300;
+            --text-light: #f0f0f0;
+            --glass-bg: rgba(15, 15, 20, 0.7);
+            --glass-border: rgba(230, 0, 92, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-light);
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Efeito de estrelas/fundo */
+        .stars {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #110008 0%, #030303 100%);
+            z-index: -1;
+        }
+        .stars::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 40px 70px, var(--secondary-glow), rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90px 40px, var(--primary-glow), rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            opacity: 0.2;
+            animation: twinkle 5s infinite linear;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.1; transform: translateY(0); }
+            50% { opacity: 0.4; }
+            100% { opacity: 0.1; transform: translateY(-20px); }
+        }
+
+        header {
+            margin-top: 30px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .logo-img {
+            max-width: 280px;
+            width: 80%; /* Ajuste para evitar vazar na tela */
+            height: auto;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 15px rgba(230, 0, 92, 0.4));
+            animation: pulse-logo 3s infinite alternate;
+        }
+
+        @keyframes pulse-logo {
+            0% { filter: drop-shadow(0 0 10px rgba(230, 0, 92, 0.3)); }
+            100% { filter: drop-shadow(0 0 25px rgba(255, 179, 0, 0.5)); }
+        }
+
+        .container {
+            width: 95%; /* 95% para não colar nas bordas do celular */
+            max-width: 600px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(230, 0, 92, 0.15);
+            margin-bottom: 50px;
+            z-index: 10;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 10px 15px;
+            position: relative;
+            flex: 1; /* Distribui o espaço igual entre as abas */
+        }
+
+        .tab-btn:hover {
+            color: var(--text-light);
+        }
+
+        .tab-btn.active {
+            color: var(--secondary-glow);
+            text-shadow: 0 0 10px var(--secondary-glow);
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -11px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--secondary-glow);
+            box-shadow: 0 0 10px var(--secondary-glow);
+            border-radius: 5px;
+        }
+
+        .module {
+            display: none;
+        }
+
+        .module.active {
+            display: block;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: #bbb;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 15px;
+            color: var(--secondary-glow);
+        }
+
+        .input-wrapper input {
+            padding-left: 40px !important;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: var(--text-light);
+            font-size: 1.1rem;
+            font-family: 'Montserrat', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: var(--primary-glow);
+            box-shadow: 0 0 15px rgba(230, 0, 92, 0.4);
+        }
+
+        button.calc-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, var(--primary-glow), #ff3385);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(230, 0, 92, 0.5);
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button.calc-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px rgba(255, 179, 0, 0.6);
+            background: linear-gradient(45deg, var(--secondary-glow), #ffcc33);
+            color: #000;
+        }
+
+        .result-box {
+            margin-top: 25px;
+            background: rgba(0, 0, 0, 0.5);
+            border-left: 4px solid var(--secondary-glow);
+            padding: 20px;
+            border-radius: 0 10px 10px 0;
+            display: none;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+            padding-bottom: 8px;
+            font-size: 1rem;
+            align-items: center;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .highlight {
+            color: var(--secondary-glow);
+            font-weight: bold;
+            font-size: 1.1rem;
+            text-align: right;
+        }
+        
+        .destaque-cliente {
+            color: #00e676;
+            font-size: 1.2rem;
+            font-weight: 800;
+            text-shadow: 0 0 10px rgba(0, 230, 118, 0.4);
+            text-align: right;
+        }
+
+        .warning-text {
+            margin-top: 15px;
+            font-size: 0.85rem;
+            color: var(--secondary-glow);
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* AJUSTES PARA CELULAR (Responsividade) */
+        @media (max-width: 600px) {
+            header {
+                margin-top: 20px;
+            }
+            
+            .logo-img {
+                max-width: 220px; /* Logo um pouco menor no celular */
+                margin-bottom: 10px;
+            }
+
+            .container {
+                padding: 20px 15px; /* Menos espaço interno para aproveitar a tela */
+                border-radius: 15px;
+            }
+
+            .tab-btn {
+                font-size: 0.85rem; /* Letras menores nas abas */
+                padding: 10px 5px;
+                display: flex;
+                flex-direction: column; /* Ícone em cima, texto embaixo */
+                align-items: center;
+                gap: 5px;
+            }
+
+            .input-group input, .input-group select {
+                font-size: 1rem;
+                padding: 10px 12px;
+            }
+
+            button.calc-btn {
+                font-size: 1rem;
+                padding: 12px;
+            }
+
+            .result-item {
+                flex-direction: column; /* Coloca o valor embaixo do texto para não espremer */
+                align-items: flex-start;
+                gap: 5px;
+                font-size: 0.95rem;
+            }
+
+            .result-item span:last-child {
+                align-self: flex-start; /* Alinha os valores à esquerda no celular */
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stars"></div>
+
+    <header>
+        <img src="logo.jpg" alt="Logo Star77" class="logo-img">
+    </header>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab('lavagem')"><i class="fa-solid fa-money-bill-transfer"></i> Lavagem</button>
+            <button class="tab-btn" onclick="openTab('produtos')"><i class="fa-solid fa-box-open"></i> Produtos</button>
+            <button class="tab-btn" onclick="openTab('farm')"><i class="fa-solid fa-tractor"></i> Farm</button>
+        </div>
+
+        <div id="lavagem" class="module active">
+            <div class="input-group">
+                <label>Valor Total do Dinheiro Sujo (R$)</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-sack-dollar"></i>
+                    <input type="text" id="valorSujo" inputmode="numeric" placeholder="0,00" oninput="mascaraMoeda(event)">
+                </div>
+            </div>
+            <div class="input-group">
+                <label>Tipo de Cliente</label>
+                <select id="tipoCliente">
+                    <option value="0.25">Parceria (Taxa 25%)</option>
+                    <option value="0.30">Normal (Taxa 30%)</option>
+                </select>
+            </div>
+            <button class="calc-btn" onclick="calcLavagem()">Calcular Lavagem</button>
+            <div id="resultLavagem" class="result-box"></div>
+        </div>
+
+        <div id="produtos" class="module">
+            <div class="input-group">
+                <label>Selecione o Produto</label>
+                <select id="tipoProduto">
+                    <option value="prisao">Remover Prisão (R$ 100.000)</option>
+                    <option value="oculos">Óculos Tático (R$ 15.000)</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Quantidade Vendida</label>
+                <input type="number" id="qtdProduto" inputmode="numeric" value="1" min="1">
+            </div>
+            <button class="calc-btn" onclick="calcProdutos()">Calcular Divisão</button>
+            <div id="resultProdutos" class="result-box"></div>
+            <div class="warning-text">
+                <i class="fa-solid fa-circle-exclamation"></i> Deposite a parte da facção no painel imediatamente.
+            </div>
+        </div>
+
+        <div id="farm" class="module">
+            <div class="input-group">
+                <label>Qtd. Alvejantes (R$ 20k a cada 500)</label>
+                <input type="number" id="qtdAlvejantes" inputmode="numeric" placeholder="0">
+            </div>
+            <div class="input-group">
+                <label>Qtd. Caixas de Materiais (R$ 20k a cada 500)</label>
+                <input type="number" id="qtdCaixas" inputmode="numeric" placeholder="0">
+            </div>
+            <div class="input-group">
+                <label>Qtd. Maletas / Kit Contrabando (R$ 20k a cada 500)</label>
+                <input type="number" id="qtdMaletas" inputmode="numeric" placeholder="0">
+            </div>
+            <button class="calc-btn" onclick="calcFarm()">Calcular Pagamento</button>
+            <div id="resultFarm" class="result-box"></div>
+            <div class="warning-text">
+                <i class="fa-solid fa-calendar-check"></i> Pagamentos aos domingos, apenas com comprovante!
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
+    <script>
+        const formatMoney = (value) => {
+            return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+        };
+
+        function mascaraMoeda(event) {
+            let valor = event.target.value.replace(/\D/g, ""); 
+            if (valor === "") {
+                event.target.value = "";
+                return;
+            }
+            valor = (parseInt(valor) / 100).toFixed(2); 
+            valor = valor.replace(".", ",");
+            valor = valor.replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1."); 
+            event.target.value = valor;
+        }
+
+        function getValorLimpo(id) {
+            let valorInput = document.getElementById(id).value;
+            if (!valorInput) return 0;
+            valorInput = valorInput.replace(/\./g, "").replace(",", ".");
+            return parseFloat(valorInput);
+        }
+
+        function openTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            const modules = document.querySelectorAll('.module');
+            
+            gsap.to(modules, {
+                opacity: 0, 
+                y: 10, 
+                duration: 0.2, 
+                onComplete: () => {
+                    modules.forEach(mod => mod.classList.remove('active'));
+                    const activeModule = document.getElementById(tabId);
+                    activeModule.classList.add('active');
+                    
+                    gsap.fromTo(activeModule, 
+                        {opacity: 0, y: 10}, 
+                        {opacity: 1, y: 0, duration: 0.3}
+                    );
+                }
+            });
+        }
+
+        function showToast(message) {
+            Toastify({
+                text: message,
+                duration: 3000,
+                gravity: "top",
+                position: "center", /* Centralizado para celular fica melhor */
+                style: {
+                    background: "linear-gradient(to right, #e6005c, #ffb300)",
+                    borderRadius: "10px",
+                    fontFamily: "Montserrat",
+                    fontWeight: "bold",
+                    color: "#000"
+                }
+            }).showToast();
+        }
+
+        function showResult(boxId) {
+            const box = document.getElementById(boxId);
+            box.style.display = 'block';
+            gsap.fromTo(box, {opacity: 0, scale: 0.95}, {opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.7)"});
+        }
+
+        function calcLavagem() {
+            const valorSujo = getValorLimpo('valorSujo');
+            if (valorSujo <= 0) return showToast("Insira um valor de dinheiro sujo válido!");
+
+            const taxaClientePercent = parseFloat(document.getElementById('tipoCliente').value);
+            
+            const valorTaxaFaccao = valorSujo * taxaClientePercent;
+            const clienteRecebe = valorSujo - valorTaxaFaccao; 
+            
+            const custoMaquina = valorSujo * 0.10;
+            const lucroLavagem = valorTaxaFaccao - custoMaquina;
+            
+            const pagamentoMembro = lucroLavagem * 0.70;
+            const caixaFaccao = lucroLavagem * 0.30;
+
+            const html = `
+                <div class="result-item"><span>💸 Repassar para o Cliente:</span> <span class="destaque-cliente">${formatMoney(clienteRecebe)}</span></div>
+                <div class="result-item"><span>⚙️ Custo da Máquina (10%):</span> <span>${formatMoney(custoMaquina)}</span></div>
+                <div class="result-item"><span>📊 Lucro da Lavagem (Facção):</span> <span>${formatMoney(lucroLavagem)}</span></div>
+                <br>
+                <div class="result-item"><span>👤 Sua Parte (70%):</span> <span class="highlight" style="color: #00e676">${formatMoney(pagamentoMembro)}</span></div>
+                <div class="result-item"><span>🏦 Caixa Star77 (30%):</span> <span class="highlight">${formatMoney(caixaFaccao)}</span></div>
+            `;
+            
+            document.getElementById('resultLavagem').innerHTML = html;
+            showResult('resultLavagem');
+            showToast("Lavagem calculada com sucesso!");
+        }
+
+        function calcProdutos() {
+            const tipo = document.getElementById('tipoProduto').value;
+            const qtd = parseInt(document.getElementById('qtdProduto').value) || 1;
+            
+            let total = 0, membro = 0, faccao = 0;
+
+            if (tipo === 'prisao') {
+                total = 100000 * qtd;
+                membro = 40000 * qtd;
+                faccao = 60000 * qtd;
+            } else if (tipo === 'oculos') {
+                total = 15000 * qtd;
+                membro = 5000 * qtd;
+                faccao = 10000 * qtd;
+            }
+
+            const html = `
+                <div class="result-item"><span>Valor Total Arrecadado:</span> <span>${formatMoney(total)}</span></div>
+                <div class="result-item"><span>👤 Sua Parte:</span> <span class="highlight" style="color: #00e676">${formatMoney(membro)}</span></div>
+                <div class="result-item"><span>🏦 Caixa Star77:</span> <span class="highlight">${formatMoney(faccao)}</span></div>
+            `;
+
+            document.getElementById('resultProdutos').innerHTML = html;
+            showResult('resultProdutos');
+            showToast("Divisão de produto calculada!");
+        }
+
+        function calcFarm() {
+            const alvejantes = parseInt(document.getElementById('qtdAlvejantes').value) || 0;
+            const caixas = parseInt(document.getElementById('qtdCaixas').value) || 0;
+            const maletas = parseInt(document.getElementById('qtdMaletas').value) || 0;
+
+            if (alvejantes === 0 && caixas === 0 && maletas === 0) {
+                return showToast("Insira ao menos uma quantidade de farm!");
+            }
+
+            const pagAlvejantes = (alvejantes / 500) * 20000;
+            const pagCaixas = (caixas / 500) * 20000;
+            const pagMaletas = (maletas / 500) * 20000;
+            const total = pagAlvejantes + pagCaixas + pagMaletas;
+
+            const html = `
+                <div class="result-item"><span>Alvejantes:</span> <span>${formatMoney(pagAlvejantes)}</span></div>
+                <div class="result-item"><span>Caixas:</span> <span>${formatMoney(pagCaixas)}</span></div>
+                <div class="result-item"><span>Maletas:</span> <span>${formatMoney(pagMaletas)}</span></div>
+                <br>
+                <div class="result-item"><span>💰 Total a Receber:</span> <span class="highlight" style="color: #00e676">${formatMoney(total)}</span></div>
+            `;
+
+            document.getElementById('resultFarm').innerHTML = html;
+            showResult('resultFarm');
+            showToast("Pagamento de farm calculado!");
+        }
+    </script>
+</body>
+</html>
